@@ -1,6 +1,24 @@
 # logistics-delivery-analytics
 
-Logistics delivery analytics on Databricks: bronze/silver/gold ingestion and transformation notebooks (`src/`), SQL view creation (`sql/`), and the AI/BI dashboard.
+Logistics delivery analytics on Databricks, built on the **Medallion Architecture** (Bronze → Silver → Gold).
+
+## Medallion Architecture
+
+```
+Bronze (raw)            Silver (clean)              Gold (business)
++----------------+     +------------------+     +----------------------------+
+| bronze_ingestion| --> | silver_         | --> | gold_analytics             |
+| raw shipment    |     | transformation  |     | gold_star_schema           |
+| data as-is      |     | deduped, typed, |     | star schema + KPI views    |
+| append-only     |     | validated        |     | for the AI/BI dashboard   |
++----------------+     +------------------+     +----------------------------+
+```
+
+* **Bronze** — raw logistics data ingested as-is (append-only, full history) → `src/bronze_ingestion.ipynb`
+* **Silver** — cleaned, deduplicated, typed, and validated data → `src/silver_transformation.ipynb`
+* **Gold** — business-level star schema and analytics views powering the dashboard → `src/gold_analytics.ipynb`, `src/gold_star_schema.ipynb`
+
+Gold KPI views (`logistics.gold`): `vw_kpi_summary`, `vw_warehouse_performance`, `vw_monthly_trends`, `vw_carrier_performance`, `vw_destination_performance` — created in `sql/create_views.ipynb`.
 
 ## Live dashboard
 
