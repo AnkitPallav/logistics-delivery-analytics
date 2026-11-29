@@ -1,0 +1,856 @@
+{
+  "datasets": [
+    {
+      "name": "kpi_summary",
+      "displayName": "KPI Summary",
+      "queryLines": [
+        "SELECT\n",
+        "  total_shipments,\n",
+        "  delivered_shipments,\n",
+        "  late_shipments,\n",
+        "  on_time_delivery_pct,\n",
+        "  average_delay_days,\n",
+        "  total_shipping_cost,\n",
+        "  total_distance_km,\n",
+        "  returned_shipments,\n",
+        "  return_rate_pct\n",
+        "FROM\n",
+        "  vw_kpi_summary"
+      ],
+      "catalog": "logistics",
+      "schema": "gold"
+    },
+    {
+      "name": "warehouse_performance",
+      "displayName": "Warehouse Performance",
+      "queryLines": [
+        "SELECT\n",
+        "  warehouse_id,\n",
+        "  warehouse_name,\n",
+        "  region,\n",
+        "  total_shipments,\n",
+        "  delivered_shipments,\n",
+        "  late_shipments,\n",
+        "  on_time_delivery_pct,\n",
+        "  average_delay_days,\n",
+        "  total_shipping_cost,\n",
+        "  cost_per_km\n",
+        "FROM\n",
+        "  vw_warehouse_performance\n",
+        "ORDER BY\n",
+        "  on_time_delivery_pct ASC NULLS LAST"
+      ],
+      "catalog": "logistics",
+      "schema": "gold"
+    },
+    {
+      "name": "monthly_trends",
+      "displayName": "Monthly Trends",
+      "queryLines": [
+        "SELECT\n",
+        "  order_year,\n",
+        "  order_month,\n",
+        "  CAST(CONCAT(CAST(order_year AS STRING), '-', LPAD(CAST(order_month AS STRING), 2, '0'), '-01') AS DATE) AS month_start,\n",
+        "  total_shipments,\n",
+        "  delivered_shipments,\n",
+        "  late_shipments,\n",
+        "  on_time_delivery_pct,\n",
+        "  total_shipping_cost\n",
+        "FROM\n",
+        "  vw_monthly_trends\n",
+        "ORDER BY\n",
+        "  month_start"
+      ],
+      "catalog": "logistics",
+      "schema": "gold"
+    },
+    {
+      "name": "carrier_performance",
+      "displayName": "Carrier Performance",
+      "queryLines": [
+        "SELECT\n",
+        "  carrier,\n",
+        "  COALESCE(service_type, 'Unspecified') AS service_type,\n",
+        "  total_shipments,\n",
+        "  delivered_shipments,\n",
+        "  late_shipments,\n",
+        "  on_time_delivery_pct,\n",
+        "  average_delay_days,\n",
+        "  total_shipping_cost,\n",
+        "  cost_per_km\n",
+        "FROM\n",
+        "  vw_carrier_performance\n",
+        "ORDER BY\n",
+        "  on_time_delivery_pct DESC"
+      ],
+      "catalog": "logistics",
+      "schema": "gold"
+    },
+    {
+      "name": "destination_performance",
+      "displayName": "Destination Performance",
+      "queryLines": [
+        "SELECT\n",
+        "  destination_city,\n",
+        "  total_shipments,\n",
+        "  delivered_shipments,\n",
+        "  late_shipments,\n",
+        "  late_delivery_pct,\n",
+        "  average_delay_days,\n",
+        "  total_shipping_cost\n",
+        "FROM\n",
+        "  vw_destination_performance\n",
+        "ORDER BY\n",
+        "  late_delivery_pct DESC,\n",
+        "  average_delay_days DESC"
+      ],
+      "catalog": "logistics",
+      "schema": "gold"
+    }
+  ],
+  "pages": [
+    {
+      "name": "f885885a",
+      "displayName": "Page 1",
+      "layout": [
+        {
+          "widget": {
+            "name": "kpi_total_shipments",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "kpi_summary",
+                  "fields": [
+                    {
+                      "name": "max(total_shipments)",
+                      "expression": "MAX(`total_shipments`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Total Shipments"
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "max(total_shipments)",
+                  "rowNumber": 0
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_delivered_shipments",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "kpi_summary",
+                  "fields": [
+                    {
+                      "name": "max(delivered_shipments)",
+                      "expression": "MAX(`delivered_shipments`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Delivered Shipments"
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "max(delivered_shipments)",
+                  "rowNumber": 0
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 0,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_on_time_pct",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "kpi_summary",
+                  "fields": [
+                    {
+                      "name": "max(on_time_delivery_pct)",
+                      "expression": "MAX(`on_time_delivery_pct`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "On-Time Delivery %"
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "max(on_time_delivery_pct)",
+                  "rowNumber": 0
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 0,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_avg_delay",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "kpi_summary",
+                  "fields": [
+                    {
+                      "name": "max(average_delay_days)",
+                      "expression": "MAX(`average_delay_days`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Avg Delay Days (Late Shipments)"
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "max(average_delay_days)",
+                  "rowNumber": 0
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 0,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_total_cost",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "kpi_summary",
+                  "fields": [
+                    {
+                      "name": "max(total_shipping_cost)",
+                      "expression": "MAX(`total_shipping_cost`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Total Shipping Cost"
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "max(total_shipping_cost)",
+                  "rowNumber": 0
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 0,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_return_rate",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "kpi_summary",
+                  "fields": [
+                    {
+                      "name": "max(return_rate_pct)",
+                      "expression": "MAX(`return_rate_pct`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Return Rate %"
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "max(return_rate_pct)",
+                  "rowNumber": 0
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 10,
+            "y": 0,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "trend_shipments",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "monthly_trends",
+                  "fields": [
+                    {
+                      "name": "monthly(month_start)",
+                      "expression": "DATE_TRUNC(\"MONTH\", `month_start`)"
+                    },
+                    {
+                      "name": "sum(total_shipments)",
+                      "expression": "SUM(`total_shipments`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Monthly Shipment Volume"
+              },
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "monthly(month_start)",
+                  "displayName": "Month",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(total_shipments)",
+                  "displayName": "Shipments",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "trend_on_time",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "monthly_trends",
+                  "fields": [
+                    {
+                      "name": "monthly(month_start)",
+                      "expression": "DATE_TRUNC(\"MONTH\", `month_start`)"
+                    },
+                    {
+                      "name": "avg(on_time_delivery_pct)",
+                      "expression": "AVG(`on_time_delivery_pct`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Monthly On-Time Delivery %"
+              },
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "monthly(month_start)",
+                  "displayName": "Month",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "avg(on_time_delivery_pct)",
+                  "displayName": "On-Time %",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 3,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "destination_late",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "destination_performance",
+                  "fields": [
+                    {
+                      "name": "destination_city",
+                      "expression": "`destination_city`"
+                    },
+                    {
+                      "name": "avg(late_delivery_pct)",
+                      "expression": "AVG(`late_delivery_pct`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Top Cities by Late Delivery %",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "destination_city",
+                  "displayName": "destination_city",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "y-reversed"
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "avg(late_delivery_pct)",
+                  "displayName": "Late %",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "destination_city",
+                  "displayName": "destination_city",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 8,
+            "width": 12,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "carrier_table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "carrier_performance",
+                  "fields": [
+                    {
+                      "name": "carrier",
+                      "expression": "`carrier`"
+                    },
+                    {
+                      "name": "service_type",
+                      "expression": "`service_type`"
+                    },
+                    {
+                      "name": "total_shipments",
+                      "expression": "`total_shipments`"
+                    },
+                    {
+                      "name": "late_shipments",
+                      "expression": "`late_shipments`"
+                    },
+                    {
+                      "name": "on_time_delivery_pct",
+                      "expression": "`on_time_delivery_pct`"
+                    },
+                    {
+                      "name": "average_delay_days",
+                      "expression": "`average_delay_days`"
+                    },
+                    {
+                      "name": "cost_per_km",
+                      "expression": "`cost_per_km`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Carrier Performance Detail"
+              },
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "carrier"
+                  },
+                  {
+                    "fieldName": "service_type"
+                  },
+                  {
+                    "fieldName": "total_shipments"
+                  },
+                  {
+                    "fieldName": "late_shipments"
+                  },
+                  {
+                    "fieldName": "on_time_delivery_pct"
+                  },
+                  {
+                    "fieldName": "average_delay_days"
+                  },
+                  {
+                    "fieldName": "cost_per_km"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 14,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "warehouse_table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "warehouse_performance",
+                  "fields": [
+                    {
+                      "name": "warehouse_name",
+                      "expression": "`warehouse_name`"
+                    },
+                    {
+                      "name": "region",
+                      "expression": "`region`"
+                    },
+                    {
+                      "name": "total_shipments",
+                      "expression": "`total_shipments`"
+                    },
+                    {
+                      "name": "late_shipments",
+                      "expression": "`late_shipments`"
+                    },
+                    {
+                      "name": "on_time_delivery_pct",
+                      "expression": "`on_time_delivery_pct`"
+                    },
+                    {
+                      "name": "average_delay_days",
+                      "expression": "`average_delay_days`"
+                    },
+                    {
+                      "name": "cost_per_km",
+                      "expression": "`cost_per_km`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Warehouse Performance Detail"
+              },
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "warehouse_name"
+                  },
+                  {
+                    "fieldName": "region"
+                  },
+                  {
+                    "fieldName": "total_shipments"
+                  },
+                  {
+                    "fieldName": "late_shipments"
+                  },
+                  {
+                    "fieldName": "on_time_delivery_pct"
+                  },
+                  {
+                    "fieldName": "average_delay_days"
+                  },
+                  {
+                    "fieldName": "cost_per_km"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 14,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "destination_table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "destination_performance",
+                  "fields": [
+                    {
+                      "name": "destination_city",
+                      "expression": "`destination_city`"
+                    },
+                    {
+                      "name": "total_shipments",
+                      "expression": "`total_shipments`"
+                    },
+                    {
+                      "name": "delivered_shipments",
+                      "expression": "`delivered_shipments`"
+                    },
+                    {
+                      "name": "late_shipments",
+                      "expression": "`late_shipments`"
+                    },
+                    {
+                      "name": "late_delivery_pct",
+                      "expression": "`late_delivery_pct`"
+                    },
+                    {
+                      "name": "average_delay_days",
+                      "expression": "`average_delay_days`"
+                    },
+                    {
+                      "name": "total_shipping_cost",
+                      "expression": "`total_shipping_cost`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Destination City Performance Detail"
+              },
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "destination_city"
+                  },
+                  {
+                    "fieldName": "total_shipments"
+                  },
+                  {
+                    "fieldName": "delivered_shipments"
+                  },
+                  {
+                    "fieldName": "late_shipments"
+                  },
+                  {
+                    "fieldName": "late_delivery_pct"
+                  },
+                  {
+                    "fieldName": "average_delay_days"
+                  },
+                  {
+                    "fieldName": "total_shipping_cost"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 20,
+            "width": 12,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "recommendations",
+            "spec": {
+              "widgetType": "text",
+              "version": 1,
+              "encodings": {
+                "text": {
+                  "lines": [
+                    "## Key Recommendations\n",
+                    "\n",
+                    "**1. Carrier allocation — consolidate volume on top performers.** Carrier072 (Standard), Carrier237 (Express) and Carrier140 (Express) all deliver 100% on-time at $0.88–$0.95 per km across 5–6 shipments each. Shift volume toward these carriers. At the other end, extreme cost outliers — Carrier363 ($33.56/km), Carrier295 ($31.84/km) and Carrier052 ($26.23/km) — should be renegotiated or dropped. With 443 carriers handling 1,100 shipments (most only 1–2 each), consolidating the long tail also strengthens negotiating leverage.\n",
+                    "\n",
+                    "**2. Warehouse capacity — consolidate the fragmented network.** 501 warehouses shipped only 1,100 shipments (≈2 per warehouse), and dozens sit at **0% on-time** (e.g. Warehouses 104, 113, 141, 444). Closing or merging the lowest-performing sites and concentrating volume in proven warehouses improves utilisation, cuts fixed costs, and lifts on-time performance.\n",
+                    "\n",
+                    "**3. SLA improvement — target the worst late-delivery cities.** Only **59.32%** of delivered shipments arrive on time (~40% late). Vijayawada is worst (**53.96% late**, avg 2-day delay), followed by Bengaluru (48.97%) and Vizag (47.48%). Introduce a tiered SLA with corrective-action plans and carrier penalty clauses in these cities, targeting a late rate below 40% overall."
+                  ],
+                  "fields": []
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 26,
+            "width": 12,
+            "height": 7
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "applyModeEnabled": false
+  }
+}
