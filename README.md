@@ -57,3 +57,18 @@ To run the **live** table checks from CI, add these repository secrets (Settings
 * `DATABRICKS_HTTP_PATH` — a SQL warehouse HTTP path (e.g. `/sql/1.0/warehouses/abc123…`)
 
 Without the secrets, CI still passes: logic tests run and live tests are skipped.
+
+## Documentation
+
+* [Solution design & source-to-target mapping](docs/solution_design.md) - architecture, column mappings, table grain and keys
+* [Data quality report](docs/quality_report.md) - row-count reconciliation and validation results
+* [Execution evidence](docs/execution_evidence.md) - local test output, CI run, dashboard links
+
+### Reproduce the solution
+
+1. Upload the three CSVs and run `src/bronze_ingestion.ipynb` (raw -> `logistics.bronze`).
+2. Run `src/silver_transformation.ipynb` (clean, dedupe, derive -> `logistics.silver`).
+3. Run `src/setup_catalog.ipynb`, `src/gold_star_schema.ipynb`, `src/gold_analytics.ipynb` (star schema).
+4. Run `sql/create_views.ipynb` (KPI views) and `sql/analytics_queries.ipynb` (analytical queries).
+5. Import `dashboards/logistics_kpi_performance_insights.lvdash.json` or open the live dashboard.
+6. `pip install -r requirements.txt` then `pytest tests/ -v` (local) - CI runs this on every push.
